@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weather Service</title>
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+    >
+    <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body id="weather-app-da395b">
@@ -38,10 +43,19 @@
             <p id="status-message" role="status"></p>
 
             <section id="weather-result" aria-label="Current weather" hidden>
-                <h2 id="weather-city"></h2>
                 <img id="weather-icon" alt="" width="100" height="100">
-                <p>Temperature: <span id="weather-temperature"></span> °C</p>
-                <p>Wind: <span id="weather-wind"></span> m/s</p>
+            
+                <h2 id="weather-city"></h2>
+            
+                <p>
+                    <span class="visually-hidden">Temperature:</span>
+                    <span id="weather-temperature"></span> °C
+                </p>
+            
+                <p>
+                    <span class="visually-hidden">Wind speed:</span>
+                    <span id="weather-wind"></span> m/s
+                </p>
             </section>
         </section>
 
@@ -52,6 +66,7 @@
     </main>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="config.js"></script>
     <script src="script.js"></script>
 </body>

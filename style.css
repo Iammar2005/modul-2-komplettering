@@ -137,3 +137,53 @@ h1 {
         font-size: 18px;
     }
 }
+
+/* Väderresultatet visas i fyra kolumner. */
+#weather-result {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 36px auto 0;
+    padding: 16px 24px;
+    background-color: #fff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Resultatet ska vara dolt innan en sökning lyckas. */
+#weather-result[hidden] {
+    display: none;
+}
+
+#weather-icon {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+#weather-city {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+#weather-result p {
+    margin: 0;
+    font-size: 18px;
+}
+
+/* Två kolumner gör resultatet läsbart på mobilen. */
+@media (max-width: 600px) {
+    #weather-result {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 10px;
+    }
+
+    #weather-city {
+        font-size: 24px;
+    }
+}
