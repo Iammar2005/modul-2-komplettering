@@ -1,8 +1,9 @@
 $(function () {
     let currentRequest = null;
+    let searchId = 0;
 
+    // Sök efter en stad när formuläret skickas med Enter.
     $("#search-form").on("submit", function (event) {
-        // Förhindrar att formuläret laddar om sidan.
         event.preventDefault();
 
         const city = $("#city-input").val().trim();
@@ -12,12 +13,74 @@ $(function () {
             return;
         }
 
-        // Avbryt en tidigare sökning om den fortfarande pågår.
+        const id = startSearch("Loading weather...");
+        fetchWeather({ q: city }, id);
+    });
+
+    // Hämta användarens position när platsknappen klickas.
+    $("#location-button").on("click", function () {
+        const id = startSearch("Finding your location...");
+
+        if (!navigator.geolocation) {
+            $("#status-message").text(
+                "Your browser does not support geolocation."
+            );
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                // Ignorera positionen om en ny sökning har påbörjats.
+                if (id !== searchId) {
+                    return;
+                }
+
+                fetchWeather({
+                    lat: position.coords.latitude,
+                    lon: position.coords.longitude
+                }, id);
+            },
+            function (error) {
+                if (id !== searchId) {
+                    return;
+                }
+
+                let message = "Could not find your location.";
+
+                if (error.code === 1) {
+                    message = "Location access denied. Allow access or search for a city.";
+                } else if (error.code === 2) {
+                    message = "Your location is currently unavailable.";
+                } else if (error.code === 3) {
+                    message = "Finding your location timed out. Please try again.";
+                }
+
+                $("#status-message").text(message);
+            },
+            {
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
+    });
+
+    // Förbered en ny sökning och ta bort föregående resultat.
+    function startSearch(message) {
+        searchId += 1;
+
         if (currentRequest) {
             currentRequest.abort();
+            currentRequest = null;
         }
 
         $("#weather-result").prop("hidden", true);
+        $("#status-message").text(message);
+
+        return searchId;
+    }
+
+    // Hämta väder med antingen stadsnamn eller koordinater.
+    function fetchWeather(location, id) {
         $("#status-message").text("Loading weather...");
 
         currentRequest = $.ajax({
@@ -26,32 +89,21 @@ $(function () {
             dataType: "json",
             timeout: 10000,
             data: {
-                q: city,
+                ...location,
                 appid: WEATHER_API_KEY,
                 units: "metric"
             }
         })
             .done(function (data) {
-                const weather = data.weather[0];
+                if (id !== searchId) {
+                    return;
+                }
 
-                $("#weather-city").text(data.name);
-
-                $("#weather-icon").attr({
-                    src: `https://openweathermap.org/img/wn/${weather.icon}@2x.png`,
-                    alt: weather.description
-                });
-
-                $("#weather-temperature").text(
-                    Math.round(data.main.temp)
-                );
-
-                $("#weather-wind").text(data.wind.speed);
-
+                showWeather(data);
                 $("#status-message").text("");
-                $("#weather-result").prop("hidden", false);
             })
             .fail(function (xhr, textStatus) {
-                if (textStatus === "abort") {
+                if (textStatus === "abort" || id !== searchId) {
                     return;
                 }
 
@@ -68,7 +120,26 @@ $(function () {
                 $("#status-message").text(message);
             })
             .always(function () {
-                currentRequest = null;
+                if (id === searchId) {
+                    currentRequest = null;
+                }
             });
-    });
+    }
+
+    // Visa väderinformationen på sidan.
+    function showWeather(data) {
+        const weather = data.weather[0];
+
+        $("#weather-city").text(data.name);
+
+        $("#weather-icon").attr({
+            src: `https://openweathermap.org/img/wn/${weather.icon}@2x.png`,
+            alt: weather.description
+        });
+
+        $("#weather-temperature").text(Math.round(data.main.temp));
+        $("#weather-wind").text(data.wind.speed);
+
+        $("#weather-result").prop("hidden", false);
+    }
 });
